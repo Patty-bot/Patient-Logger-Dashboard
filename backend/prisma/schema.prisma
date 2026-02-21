@@ -1,0 +1,47 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Sex {
+  FEMALE
+  MALE
+  OTHER
+}
+
+enum SymptomType {
+  BREAST_PAIN
+  LUMP_DETECTED
+  SKIN_CHANGES
+  NIPPLE_DISCHARGE
+  SWELLING
+  FATIGUE
+  OTHER
+}
+
+model Patient {
+  id          String        @id @default(uuid())
+  name        String
+  age         Int
+  sex         Sex
+  contactInfo String
+  createdAt   DateTime      @default(now())
+  symptoms    SymptomEntry[]
+}
+
+model SymptomEntry {
+  id         String      @id @default(uuid())
+  patientId  String
+  type       SymptomType
+  severity   Int
+  occurredAt DateTime
+  notes      String?
+  createdAt  DateTime    @default(now())
+  patient    Patient     @relation(fields: [patientId], references: [id], onDelete: Cascade)
+
+  @@index([patientId, occurredAt])
+}
